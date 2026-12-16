@@ -1,5 +1,5 @@
 
-
+<img width="2074" height="1638" alt="logo" src="https://github.com/PlasmaXcan/logo.png" />
 ## New to scPrediXcan?
 Check out this DataCamp-style tutorial for the single cell PrediXcan pipeline
 https://aliyaliyuan.github.io/scPrediCamp/#course 
