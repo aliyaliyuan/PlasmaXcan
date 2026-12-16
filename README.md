@@ -124,8 +124,7 @@ torch version, so predictions would not match the existing ones.
 
 ---
 
-## Stage 0 — ctPred models (done elsewhere)
-
+## Stage 0 — ctPred models 
 The 48 `ctPred_model/scPred_<cell>.pt` models were trained outside this folder
 and copied in. Training uses `~/scPrediXcan/Scripts/ctPred/ctPred_train.py`
 with a JSON parameter file (example: `ctPred_train.json`: chromosome-based
