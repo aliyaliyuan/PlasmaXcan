@@ -33,7 +33,7 @@ Below is an example of the scatterplot of the expression comparison of the perip
 
 ## l-ctPred
 
-
+See [ATLAS liver pipeline](#atlas-liver-scpredixcan-pipeline) below: ctPred predictions in Geuvadis → PredictDb (Nextflow) → S-PrediXcan against UKB-PPP proteins.
 
 ## References
 
@@ -41,9 +41,13 @@ https://github.com/hakyimlab/scPrediXcan
   ctPred.py is based on Tutorial.ipynb from this repository. Also, the env.yml was sourced from this repository 
   
 https://github.com/hakyimlab/scPrediXcan/blob/master/Scripts/Enformer_epigenomic_features/Geuvadis_individuals_epigenome.txt
-  Links to the Zenodo databases with the epigenetic features derived from deep learning model Enformer. They come in the form of .h5 files. 
+  Links to the Zenodo databases with the epigenetic features derived from deep learning model Enformer. They come in the form of .h5 files.
 
-  ell-type-specific gene expression models for the liver atlas (48 cell types),
+---
+
+# ATLAS liver scPrediXcan pipeline
+
+Cell-type-specific gene expression models for the liver atlas (48 cell types),
 turned into PredictDb models and tested against UKB-PPP protein GWAS with
 S-PrediXcan.
 
@@ -56,7 +60,7 @@ S-PrediXcan.
                                    │
  UKB-PPP GWAS (2,895 OIDs) ────►  3. S-PrediXcan ──► spredixcan/output/<cell>_cell/
                                    │
-                                  4. combine ► 5. cis/trans + FDR mapping ► 6. tile plots
+                                  4. combine ► 5. cis/trans + FDR mapping ► 6. tile plots ► 7. cell-type comparison
 ```
 
 Everything runs on this server (72 cores, ~470 GB RAM, shared). Long jobs go in
@@ -65,6 +69,8 @@ Everything runs on this server (72 cores, ~470 GB RAM, shared). Long jobs go in
 ---
 
 ## Folder layout
+
+Paths are relative to `~/ATLAS` on the lab server. Only the scripts are in this repo, in the same layout (`NEXTFLOW/`, `exp_csv/`, `spredixcan/`); models, predictions and results stay on the server.
 
 | Path | What it holds |
 |---|---|
@@ -83,7 +89,9 @@ Everything runs on this server (72 cores, ~470 GB RAM, shared). Long jobs go in
 
 ## Cell types
 
-Nine representative cell types, one per lineage, go through stages 2–6:
+Nine representative cell types, one per lineage, went through stage 2 (PredictDb).
+**Six were taken through stages 3–7** (approved handoff scope, Dec 2026);
+CD8_T_Cell, B_Cell and Plasma_B_Cell have PredictDb models but no S-PrediXcan run:
 
 | Lineage | Cell type (file name) |
 |---|---|
@@ -93,9 +101,9 @@ Nine representative cell types, one per lineage, go through stages 2–6:
 | Mesenchymal | `CUX2__Hepatic_Stellate_Cell` |
 | Myeloid | `Classical_Monocytes` |
 | DC | `pDC` |
-| T/NK | `CD8_T_Cell` |
-| B | `B_Cell` |
-| Plasma B | `Plasma_B_Cell` |
+| T/NK | `CD8_T_Cell` (not run) |
+| B | `B_Cell` (not run) |
+| Plasma B | `Plasma_B_Cell` (not run) |
 
 `Cycling` was run through stage 2 as a test (`NEXTFLOW/Cycling/`). Stage 1
 predictions exist for all 48 cell types.
@@ -126,6 +134,9 @@ epigenomic features + pseudobulk expression).
 
 > **TODO (Aliya):** add the commands/scripts used to make `pseudobulk/*.tsv`
 > from the atlas and to train the 48 ATLAS models, and where that was run.
+> Possible leads found on this server (not confirmed as the ATLAS versions):
+> `~/scPrediCamp/public/scripts/pseudobulk_from_h5ad.py` (reads `hlica.h5ad`),
+> `~/tooba/IbG.py` / `~/brain/IbG.py` (IbG inputs).
 
 Before using newly copied models, check they are intact (the server has had
 file corruption after an overheating crash):
@@ -190,7 +201,7 @@ tail runs/<cell>/nextflow_console.log             # one run's progress
 - The warning `Output tuple must define at least two elements` is from the
   pipeline itself and harmless.
 
-## Stages 3–6 — S-PrediXcan, combine, mapping, plots
+## Stages 3–7 — S-PrediXcan, combine, mapping, plots, comparison
 
 All in `spredixcan/`; full details, monitoring and resource tables are in
 `spredixcan/README.md`. Paths and defaults are in `spredixcan/config.sh`
@@ -201,18 +212,24 @@ cd ~/ATLAS/spredixcan
 bash 00setup_env.sh                                              # once
 
 # 3. S-PrediXcan: every OID in oids.txt for one cell type (skips finished OIDs)
-bash tmux_submit.sh spx_B_Cell run_cell.sh -j 5 B_Cell
-bash missing_oid.sh B_Cell                                       # after it finishes
-bash tmux_submit.sh spx_B_redo run_cell.sh -f oids_B_Cell_missing.txt B_Cell
+bash tmux_submit.sh spx_pDC run_cell.sh -j 5 pDC
+bash missing_oid.sh pDC                                            # after it finishes
+bash tmux_submit.sh spx_pDC_redo run_cell.sh -f oids_pDC_missing.txt pDC
 
 # 4. combine + filter (p<0.05 and Bonferroni) -> filtered_output/
-bash tmux_submit.sh combine_B combine.sh B_Cell
+bash tmux_submit.sh combine_pDC combine.sh pDC
 
 # 5. cis/trans annotation + per-cell-type q-values (GRCh38) -> mapping/
-bash tmux_submit.sh mapping_B 03mapping.sh --cell_type B_Cell
+bash tmux_submit.sh mapping_pDC 03mapping.sh --cell_type pDC
 
 # 6. tile plots -> plots/tile_<cell>.png (+ .tsv of plotted rows)
-bash tmux_submit.sh plots_B 04tile_plot.sh --cell_type B_Cell
+bash tmux_submit.sh plots_pDC 04tile_plot.sh --cell_type pDC
+
+# 7. cell-type comparison across every mapped cell type -> compare/
+bash tmux_submit.sh compare 05celltype_compare.sh
+
+# or 4-7 in one go for newly finished cell types (combine runs in parallel)
+bash tmux_submit.sh downstream downstream_cells.sh pDC Classical_Monocytes
 ```
 - **Complete** = 2,895 output CSVs per cell type (`oids.txt` has 2,896 lines, but
   OID21327 is listed twice).
@@ -227,8 +244,12 @@ bash tmux_submit.sh plots_B 04tile_plot.sh --cell_type B_Cell
   computes q-values per cell type, and caches biomaRt in
   `mapping/mapped_genes_GRCh38.txt`. The older pooled-FDR version is
   `03mapping_v1_pooledFDR.R`.
-- `04tile_plot.py --fdr-method bh_celltypes` (default, BH × 9 cell types) or
+- `04tile_plot.py --fdr-method bh_celltypes` (default, BH with the test count × 6 cell types; change `--n-cell-types` if cell types are added) or
   `--fdr-method qvalue` (the mapping q-values).
+- `05celltype_compare.py`: shared vs strictly specific pairs, a calibrated z-difference
+  test with effect-size classes and a `models_agree` flag, UpSet plot, specific-pairs tile
+  plot, z-vs-z scatters and a trans-hotspot heatmap (`compare/`). Large or opposite
+  differences mostly come from genes whose two models disagree, so filter on `models_agree`.
 
 ---
 
@@ -242,21 +263,21 @@ bash tmux_submit.sh plots_B 04tile_plot.sh --cell_type B_Cell
 | `exp_csv/spearman_corr/pred_vs_pseudobulk.py` | `pred_vs_pseudobulk_*` | does each model match its own cell type's pseudobulk best? |
 | `exp_csv/spearman_corr/per_gene_across_individuals.py` | `per_gene_across_individual_rho_median_nextflow.csv` | per gene, how correlated are two cell types' predictions across the 448 people? |
 | `exp_csv/spearman_corr/per_gene_divergence_table.py` | `per_gene_divergence_nextflow.csv`, `per_gene_pairwise_rho_nextflow.csv.gz` | which genes are predicted distinctly per cell type? |
+| `exp_csv/spearman_corr/positive_control/cis_positive_control.py` | `positive_control/cis_gene_z_by_celltype.csv` | does each protein's own (cis) gene give its strongest S-PrediXcan signal in the cell type that expresses it? (needs stage 3 output) |
 
 Run with `~/anaconda3/envs/scPrediXcan/bin/python <script>`.
 
 ---
 
-## Status (2026-12-10)
+## Status (2026-12-16, handoff)
 
-| Stage | Done | Remaining |
+| Stage | Done | Not done |
 |---|---|---|
 | 1. Predictions | all 48 cell types | — |
 | 2. PredictDb | 9 cell types + Cycling | 38 other cell types have predictions but no Nextflow run |
-| 3. S-PrediXcan | Periportal_Hepatocyte, Keratin, LSEC (2,895/2,895) | running: CUX2__Hepatic_Stellate_Cell, Classical_Monocytes, pDC (~1,950/2,895); not started: CD8_T_Cell, B_Cell, Plasma_B_Cell |
-| 4. Combine | Periportal_Hepatocyte, Keratin, LSEC | the other 6 after stage 3 |
-| 5. Mapping | Periportal_Hepatocyte, Keratin, LSEC | the other 6 after stage 4 |
-| 6. Tile plots | Periportal_Hepatocyte, Keratin, LSEC | the other 6 after stage 5 |
+| 3. S-PrediXcan | 6 cell types: Periportal_Hepatocyte, Keratin, LSEC, CUX2__Hepatic_Stellate_Cell, Classical_Monocytes, pDC (2,895/2,895 each) | CD8_T_Cell, B_Cell, Plasma_B_Cell (out of scope) |
+| 4–6. Combine, mapping, tile plots | the same 6 (last three finishing 2026-12-16) | — |
+| 7. Cell-type comparison | the same 6 (finishing 2026-12-16) | S-MultiXcan (joint test across cell types) was planned but not done |
 
 ## Server notes
 
@@ -268,4 +289,3 @@ Run with `~/anaconda3/envs/scPrediXcan/bin/python <script>`.
   corrupted (pandas, statsmodels; reinstalled 2026-11-10). The `scPrediXcan`
   env and the model/input files checked out clean. If imports fail with
   `bad marshal data`, suspect corruption again.
-
