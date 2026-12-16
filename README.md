@@ -348,7 +348,7 @@ The two heatmaps were made outside this repo, and the script that drew them is n
 
 ---
 
-## Status (2026-12-16, handoff)
+## Status as of December 2026
 
 | Stage | Done | Not done |
 |---|---|---|
