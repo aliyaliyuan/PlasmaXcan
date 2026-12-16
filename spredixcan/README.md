@@ -83,7 +83,7 @@ Measured on this server (OID30771, hepatocyte_interzonal): one job is single-thr
 - `05celltype_compare.py` (2026-12-10) compares cell types: strict specificity, a calibrated z-difference test (null rho estimated per gene from z across proteins), UpSet, specific-pairs tile plot, z-vs-z scatters and a trans-hotspot heatmap -> `compare/`. Run: `bash tmux_submit.sh compare 05celltype_compare.sh` (all mapped cell types). Opposite/large differences mostly come from genes whose models disagree; filter on `models_agree` in `diff_tests.tsv`.
 - `downstream_cells.sh CELL ...` runs combine (one process per cell, in parallel), 03mapping, tile plots for all mapped cells and 05celltype_compare in one go: `bash tmux_submit.sh downstream downstream_cells.sh CELL [CELL ...]`.
 
-## Scope at handoff (2026-12)
+## Progress as of Dec 2026
 Six cell types were analysed: Keratin, LSEC, Periportal_Hepatocyte, CUX2__Hepatic_Stellate_Cell, Classical_Monocytes, pDC. CD8_T_Cell, B_Cell and Plasma_B_Cell have models but were not run (approved scope). Significance for tile plots and comparisons is BH with the test count multiplied by the number of cell types (`--n-cell-types`, default 6); if more cell types are added, pass the new count and rerun 04/05. S-MultiXcan across cell types was planned but not done.
 
 ## Copy results elsewhere
