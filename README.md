@@ -1,3 +1,9 @@
+
+
+## New to scPrediXcan?
+Check out this DataCamp-style tutorial for the single cell PrediXcan pipeline
+https://aliyaliyuan.github.io/scPrediCamp/#course 
+
 ## Environment Setup
 
 ```
