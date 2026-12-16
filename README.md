@@ -10,17 +10,20 @@ You will need to activate the conda env to run any script in this pipeline. Do n
 
 ## Data Acquisition 
 
-I started with a Seurat object https://zenodo.org/records/14586466 . I used liver data acquired from single-cell eQTL experiments. The Seurat object I used was dervied from single-cell liver data available on GEO at https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE289173 . For this pipeline, you need a Seurat object (.Rds) format, but .h5ad are also common single-cell data formats (especially if you are using data from the Human Cell Atlas). Conversion script pending. 
+I started with a Seurat object https://zenodo.org/records/14586466 . I used liver data acquired from single-cell eQTL experiments. The Seurat object I used was dervied from single-cell liver data available on GEO at https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE289173 . The pipeline accepts either a Seurat object (.rds) or an .h5ad file (common for Human Cell Atlas / CELLxGENE data). For .h5ad input, use `01pseudobulk_h5ad.py` instead of the .Rmd; no conversion to Seurat is needed.
+
+The ATLAS models (see [Stage 0](#stage-0--ctpred-models)) were trained on the **Human Liver Cell Atlas (HLiCA)**, downloaded as .h5ad files from the CZ CELLxGENE Discover collection https://cellxgene.cziscience.com/collections/059202e1-1f1b-483f-9151-f3a25a380c39 (publication: https://doi.org/10.64898/2026.06.30.735539). 
 
 ## Pre-processing Data
 
 **Obtain the following data files:**
 - metadata.csv from Geuvadis Enformer-dervied epigenetic features: https://zenodo.org/records/15477910
-- Seurat object (.rds)
+- Gene_epigenomics_v0.csv (Enformer epigenomic features of protein-coding genes, from the scPrediXcan Box folder linked in https://github.com/hakyimlab/scPrediXcan)
+- Seurat object (.rds) or .h5ad
 
 **Run the following scripts in this order**
-- pseudobulk_sample.Rmd (requires editing script to change path files, each part is clearly indicated)
-- make_ctPred_training_file.py (requires editing script to change path files, just 3 lines at beginning)
+- 01pseudobulk_sample.Rmd (requires editing script to change path files, each part is clearly indicated) **or**, for .h5ad input, 01pseudobulk_h5ad.py (takes command-line arguments; see [Stage 0](#stage-0--ctpred-models))
+- 02make_ctPred_training_file.py (requires editing script to change path files, just 3 lines at beginning)
 
 pseudobulk_sample.Rmd converts the single-cell data into pseudobulk data, which means it generates the gene expression for each gene in each cell population per individual sample in the data you chose. In my analysis, I only used controls so that I could generate models based on healthy cells. make_ctPred_training_file.py generates a ctPred training file (includes gene_name, chromosome, 5313 epigenomic features derived from deep learning model Enformer, mean_expression, and percentile). Percentile ranks the measured expression of each gene relative to the others. The features from Enformer are predicted locations of enhancers and promoters, which helps train the ctPred model by giving it more information to "learn" from. 
 
@@ -126,16 +129,71 @@ torch version, so predictions would not match the existing ones.
 
 ## Stage 0 — ctPred models 
 The 48 `ctPred_model/scPred_<cell>.pt` models were trained outside this folder
-and copied in. Training uses `~/scPrediXcan/Scripts/ctPred/ctPred_train.py`
-with a JSON parameter file (example: `ctPred_train.json`: chromosome-based
-train/valid/test split) on IbG inputs (`gene_name, chromo, feature_0 …`
-epigenomic features + pseudobulk expression).
+and copied in. They were trained on a Mac (Nov 2026, in a local
+`PlasmaXcan_data/` folder, Python `.venv`) with the three scripts at the top of
+this repo, then copied to `~/ATLAS/ctPred_model/` on the server.
 
-> **TODO (Aliya):** add the commands/scripts used to make `pseudobulk/*.tsv`
-> from the atlas and to train the 48 ATLAS models, and where that was run.
-> Possible leads found on this server (not confirmed as the ATLAS versions):
-> `~/scPrediCamp/public/scripts/pseudobulk_from_h5ad.py` (reads `hlica.h5ad`),
-> `~/tooba/IbG.py` / `~/brain/IbG.py` (IbG inputs).
+**Data (HLiCA, CZ CELLxGENE).** Four .h5ad datasets from the HLiCA collection
+https://cellxgene.cziscience.com/collections/059202e1-1f1b-483f-9151-f3a25a380c39
+(publication https://doi.org/10.64898/2026.06.30.735539). Cell types are the
+`author_cell_type` labels. Every donor is labelled `disease = normal`, so all
+donors count as controls.
+
+| Local folder | CELLxGENE dataset (.h5ad download) | Cells | Models trained |
+|---|---|---|---|
+| `hlica/` | [HLiCA - human liver hepatocyte cells](https://datasets.cellxgene.cziscience.com/eb7c9548-e248-4dcf-ba1f-195531bde8c8.h5ad) | 228,368 | 7 (6 hepatocyte subtypes + Cycling) |
+| `hlica_cho/` | [HLiCA - human liver cholangiocyte cells](https://datasets.cellxgene.cziscience.com/1d29777b-80c4-44ed-a6b2-e5431c074c34.h5ad) | 8,811 | 5 |
+| `hlica_endo/` | [HLiCA - human liver endothelial cells](https://datasets.cellxgene.cziscience.com/ef880836-ca89-4258-8f86-1668c7415efa.h5ad) | 86,530 | 8 (7 endothelial + Cycling) |
+| `hlica_all/` | [HLiCA - human liver all cells](https://datasets.cellxgene.cziscience.com/537e75ec-90e5-479d-84e9-d3f8793a3414.h5ad) | 524,699 | 30 (the cell types not covered by the three subsets above, + Cycling) |
+
+That makes 50 models and 48 distinct cell types, because `Cycling` was trained
+three times, once from each of three datasets. Also needed: `metadata.csv` and
+`Gene_epigenomics_v0.csv` (see [Pre-processing Data](#pre-processing-data)).
+
+**Steps, per dataset** (shown for the endothelial one):
+
+```bash
+# 1. pseudobulk: sum raw counts per cell type x donor -> pseudobulk_hlica_endo/pseudobulk_<cell>.tsv
+python 01pseudobulk_h5ad.py \
+    --h5ad hlica_endo/ef880836-ca89-4258-8f86-1668c7415efa.h5ad \
+    --enformer-metadata enformer/metadata.csv \
+    --outdir pseudobulk_hlica_endo/ \
+    --celltype-col author_cell_type
+
+# 2. training files: edit the 3 paths at the top of the script, then run it
+#    epi        = enformer/Gene_epigenomics_v0.csv
+#    pseudo_dir = pseudobulk_hlica_endo/
+#    output_dir = ctPred_training_hlica_endo/   -> processed_IbG_pseudobulk_<cell>.csv
+python 02make_ctPred_training_file.py
+
+# 3. ctPred: one run per cell type. Set the input CSV, the model path
+#    (ctPred_hlica_endo/ctPred_model/scPred_<cell>.pt) and the plot path
+#    (ctPred_hlica_endo/png/scPred_<cell>.png) in ctPred/ctPred.py, then run it
+python ctPred/ctPred.py > ctPred_hlica_endo/logs/<cell>.log 2>&1
+```
+
+`01pseudobulk_h5ad.py` repeats the steps of `01pseudobulk_sample.Rmd` directly on
+the .h5ad. It keeps cells with more than 200 genes and genes detected in at least 3 cells, keeps genes
+in the Enformer `metadata.csv`, and sums raw counts per donor (like Seurat v5
+`AggregateExpression`). It reads the matrix in chunks, so the 524k-cell file
+doesn't need to fit in memory. Each run writes `pseudobulk_summary.txt` (cells
+and donors per cell type). `ctPred.py` uses the chromosome split written in the
+script (train: most chromosomes; validation: chr7, 11, 14; test: chr5, 12, 20).
+For step 3, a copy of `ctPred.py` with that cell type's paths filled in was made
+for each run. Those copies were temporary and are not in the repo.
+
+**Results.** Test-set Spearman correlation (observed vs predicted expression
+percentile) is 0.76–0.88 across the 50 models, with a mean of 0.85. Per-model values are in
+`figures/ctPred_scatter/test_set_correlations.tsv`, and every model's scatterplot is in
+`figures/ctPred_scatter/<dataset>/` (see [Figures](#figures)). Example
+(Periportal_Hepatocyte, Spearman 0.83):
+
+<img src="figures/ctPred_scatter/hepatocyte/scPred_Periportal_Hepatocyte.png" alt="ctPred observed vs predicted expression on the test set, Periportal Hepatocyte" width="600">
+
+> **Still open (Aliya):** which of the three `Cycling` models was copied to
+> `~/ATLAS/ctPred_model/scPred_Cycling.pt`, and whether `~/ATLAS/pseudobulk/*.tsv`
+> is the `pseudobulk_hlica_all/` output (48 cell types, matching the summary
+> above).
 
 Before using newly copied models, check they are intact (the server has had
 file corruption after an overheating crash):
@@ -265,6 +323,21 @@ bash tmux_submit.sh downstream downstream_cells.sh pDC Classical_Monocytes
 | `exp_csv/spearman_corr/positive_control/cis_positive_control.py` | `positive_control/cis_gene_z_by_celltype.csv` | does each protein's own (cis) gene give its strongest S-PrediXcan signal in the cell type that expresses it? (needs stage 3 output) |
 
 Run with `~/anaconda3/envs/scPrediXcan/bin/python <script>`.
+
+---
+
+## Figures
+
+All in `figures/`:
+
+| File | What it shows |
+|---|---|
+| `ctPred_scatter/<dataset>/scPred_<cell>.png` | Stage 0: observed vs predicted expression percentile on the test chromosomes, one per ctPred model (50). `<dataset>` is `hepatocyte`, `cholangiocyte`, `endothelial` or `all_cells` (see the Stage 0 table) |
+| `ctPred_scatter/test_set_correlations.tsv` | test-set Spearman and Pearson correlation and number of test genes for each of those 50 models (taken from the training logs) |
+| `celltype_percentile_spearman_heatmap_all.png` (+ `celltype_percentile_spearman_all.csv`) | Spearman correlation of gene expression percentile (the `percentile` column of the ctPred training files) between all 48 HLiCA cell types, grouped by lineage |
+| `celltype_percentile_spearman_lineage.png` (+ `celltype_percentile_spearman_lineage.csv`) | the same for one representative cell type per lineage |
+
+The two heatmaps were made outside this repo, and the script that drew them is not included.
 
 ---
 

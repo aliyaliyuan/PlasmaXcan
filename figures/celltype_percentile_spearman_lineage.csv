@@ -1,0 +1,28 @@
+,"Hepatocyte
+(UGT+ Hepatocyte)","Cholangiocyte
+(Keratin)","Endothelial
+(Vascular Endothelial Cell)","Mesenchymal
+(Hepatic Stellate Cell)","Myeloid
+(Classical Monocytes)","DC
+(Type 2 cDCs)","T/NK
+(CD8 T Cell)","B
+(IgG B cells)","Cycling
+(Cycling)"
+"Hepatocyte
+(UGT+ Hepatocyte)",1.0,0.793,0.711,0.795,0.687,0.666,0.661,0.685,0.736
+"Cholangiocyte
+(Keratin)",0.793,1.0,0.778,0.781,0.721,0.727,0.719,0.751,0.757
+"Endothelial
+(Vascular Endothelial Cell)",0.711,0.778,1.0,0.828,0.775,0.775,0.733,0.758,0.768
+"Mesenchymal
+(Hepatic Stellate Cell)",0.795,0.781,0.828,1.0,0.718,0.71,0.683,0.705,0.729
+"Myeloid
+(Classical Monocytes)",0.687,0.721,0.775,0.718,1.0,0.964,0.843,0.835,0.881
+"DC
+(Type 2 cDCs)",0.666,0.727,0.775,0.71,0.964,1.0,0.858,0.855,0.897
+"T/NK
+(CD8 T Cell)",0.661,0.719,0.733,0.683,0.843,0.858,1.0,0.901,0.891
+"B
+(IgG B cells)",0.685,0.751,0.758,0.705,0.835,0.855,0.901,1.0,0.862
+"Cycling
+(Cycling)",0.736,0.757,0.768,0.729,0.881,0.897,0.891,0.862,1.0
