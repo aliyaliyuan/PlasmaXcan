@@ -71,7 +71,7 @@ Measured on this server (OID30771, hepatocyte_interzonal): one job is single-thr
 - `run_cell.sh all` runs cell types one after another. 9 cells at 16 jobs is roughly 4–5 weeks,
   so start with the cell types you need first.
 
-## Changes from the ROCKS version
+## Changes from the ROCKS version (If using MONGODB)
 - All paths come from `config.sh`, not `/home/ckrueger2/...`.
 - The temp GWAS file is written to `tmp/` (the GWAS folder is read-only) and is always removed.
 - The wrapper returns S-PrediXcan's exit code, so failures show up in `joblog.tsv`.
