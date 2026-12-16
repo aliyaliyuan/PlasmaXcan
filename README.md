@@ -4,6 +4,7 @@
 ## New to scPrediXcan?
 Check out this DataCamp-style tutorial for the single cell PrediXcan pipeline
 https://aliyaliyuan.github.io/scPrediCamp/#course 
+Original scPrediXcan creator Dr. Yichao (Charles) Zhou's repo: https://github.com/hakyimlab/scPrediXcan
 
 ## Environment Setup
 
