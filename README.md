@@ -16,7 +16,7 @@ https://aliyaliyuan.github.io/scPrediCamp/#course
 
 <img width="2074" height="1638" alt="3" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/4.png" />
 
-## Environment Setup
+## Getting Started
 
 ```
 git clone https://github.com/aliyaliyuan/PlasmaXcan.git
