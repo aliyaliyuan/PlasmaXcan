@@ -1,0 +1,58 @@
+cell types: CUX2__Hepatic_Stellate_Cell, Classical_Monocytes, Keratin, LSEC, Periportal_Hepatocyte, pDC
+significance: BH FDR < 0.05 with tests x 6 cell types
+pairs significant in any cell type: 110,714
+  shared by all: 22,701
+  partial (significant in some, not clearly null in others): 86,806
+  strictly specific (p > 0.05 in all others): 1,207
+    CUX2__Hepatic_Stellate_Cell: 89  (cis 21, trans 68)
+    Classical_Monocytes: 97  (cis 28, trans 69)
+    Keratin: 255  (cis 33, trans 222)
+    LSEC: 296  (cis 37, trans 259)
+    Periportal_Hepatocyte: 387  (cis 51, trans 336)
+    pDC: 83  (cis 13, trans 70)
+difference tests (pairs significant in either cell type), diff FDR < 0.05:
+  CUX2__Hepatic_Stellate_Cell vs Classical_Monocytes (78,355 tested, median null rho 0.89): opposite 6,989, magnitude (>= 2x) 16,395, small 29,451, similar 25,520
+    models agree (null z r >= 0.5; 62,357 tests): opposite 695, magnitude 8,535
+  CUX2__Hepatic_Stellate_Cell vs Keratin (77,422 tested, median null rho 0.91): opposite 4,888, magnitude (>= 2x) 14,815, small 30,738, similar 26,981
+    models agree (null z r >= 0.5; 63,970 tests): opposite 664, magnitude 7,487
+  CUX2__Hepatic_Stellate_Cell vs LSEC (79,087 tested, median null rho 0.87): opposite 6,172, magnitude (>= 2x) 18,416, small 28,683, similar 25,816
+    models agree (null z r >= 0.5; 61,640 tests): opposite 692, magnitude 8,974
+  CUX2__Hepatic_Stellate_Cell vs Periportal_Hepatocyte (75,586 tested, median null rho 0.93): opposite 4,461, magnitude (>= 2x) 14,457, small 30,210, similar 26,458
+    models agree (null z r >= 0.5; 62,600 tests): opposite 612, magnitude 7,208
+  CUX2__Hepatic_Stellate_Cell vs pDC (77,403 tested, median null rho 0.90): opposite 6,767, magnitude (>= 2x) 15,747, small 29,647, similar 25,242
+    models agree (null z r >= 0.5; 61,768 tests): opposite 652, magnitude 8,169
+  Classical_Monocytes vs Keratin (79,409 tested, median null rho 0.90): opposite 6,903, magnitude (>= 2x) 16,630, small 30,600, similar 25,276
+    models agree (null z r >= 0.5; 63,252 tests): opposite 656, magnitude 8,701
+  Classical_Monocytes vs LSEC (78,148 tested, median null rho 0.91): opposite 4,848, magnitude (>= 2x) 15,559, small 29,251, similar 28,490
+    models agree (null z r >= 0.5; 65,415 tests): opposite 686, magnitude 8,642
+  Classical_Monocytes vs Periportal_Hepatocyte (81,094 tested, median null rho 0.83): opposite 8,087, magnitude (>= 2x) 21,247, small 27,820, similar 23,940
+    models agree (null z r >= 0.5; 60,019 tests): opposite 826, magnitude 9,850
+  Classical_Monocytes vs pDC (73,092 tested, median null rho 0.97): opposite 2,575, magnitude (>= 2x) 9,404, small 30,984, similar 30,129
+    models agree (null z r >= 0.5; 66,805 tests): opposite 529, magnitude 5,917
+  Keratin vs LSEC (77,312 tested, median null rho 0.92): opposite 5,416, magnitude (>= 2x) 13,879, small 30,066, similar 27,951
+    models agree (null z r >= 0.5; 64,427 tests): opposite 647, magnitude 7,467
+  Keratin vs Periportal_Hepatocyte (79,826 tested, median null rho 0.87): opposite 7,055, magnitude (>= 2x) 19,374, small 28,673, similar 24,724
+    models agree (null z r >= 0.5; 60,646 tests): opposite 796, magnitude 8,720
+  Keratin vs pDC (79,180 tested, median null rho 0.88): opposite 6,803, magnitude (>= 2x) 16,870, small 30,236, similar 25,271
+    models agree (null z r >= 0.5; 62,624 tests): opposite 687, magnitude 8,466
+  LSEC vs Periportal_Hepatocyte (81,555 tested, median null rho 0.80): opposite 8,655, magnitude (>= 2x) 21,972, small 27,412, similar 23,516
+    models agree (null z r >= 0.5; 58,484 tests): opposite 742, magnitude 9,910
+  LSEC vs pDC (78,720 tested, median null rho 0.90): opposite 5,267, magnitude (>= 2x) 16,872, small 29,170, similar 27,411
+    models agree (null z r >= 0.5; 64,026 tests): opposite 735, magnitude 9,048
+  Periportal_Hepatocyte vs pDC (79,658 tested, median null rho 0.85): opposite 7,314, magnitude (>= 2x) 19,270, small 28,627, similar 24,447
+    models agree (null z r >= 0.5; 59,387 tests): opposite 730, magnitude 8,465
+gene similarity CUX2__Hepatic_Stellate_Cell vs Classical_Monocytes: median weight r 0.68, median null z r 0.85
+gene similarity CUX2__Hepatic_Stellate_Cell vs Keratin: median weight r 0.73, median null z r 0.88
+gene similarity CUX2__Hepatic_Stellate_Cell vs LSEC: median weight r 0.67, median null z r 0.85
+gene similarity CUX2__Hepatic_Stellate_Cell vs Periportal_Hepatocyte: median weight r 0.78, median null z r 0.91
+gene similarity CUX2__Hepatic_Stellate_Cell vs pDC: median weight r 0.71, median null z r 0.87
+gene similarity Classical_Monocytes vs Keratin: median weight r 0.70, median null z r 0.86
+gene similarity Classical_Monocytes vs LSEC: median weight r 0.75, median null z r 0.89
+gene similarity Classical_Monocytes vs Periportal_Hepatocyte: median weight r 0.61, median null z r 0.80
+gene similarity Classical_Monocytes vs pDC: median weight r 0.86, median null z r 0.95
+gene similarity Keratin vs LSEC: median weight r 0.78, median null z r 0.90
+gene similarity Keratin vs Periportal_Hepatocyte: median weight r 0.68, median null z r 0.85
+gene similarity Keratin vs pDC: median weight r 0.70, median null z r 0.86
+gene similarity LSEC vs Periportal_Hepatocyte: median weight r 0.58, median null z r 0.78
+gene similarity LSEC vs pDC: median weight r 0.73, median null z r 0.88
+gene similarity Periportal_Hepatocyte vs pDC: median weight r 0.63, median null z r 0.82

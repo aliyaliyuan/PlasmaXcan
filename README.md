@@ -355,7 +355,71 @@ All in `figures/`:
 | `celltype_percentile_spearman_heatmap_all.png` (+ `celltype_percentile_spearman_all.csv`) | Spearman correlation of gene expression percentile (the `percentile` column of the ctPred training files) between all 48 HLiCA cell types, grouped by lineage |
 | `celltype_percentile_spearman_lineage.png` (+ `celltype_percentile_spearman_lineage.csv`) | the same for one representative cell type per lineage |
 
-The two heatmaps were made outside this repo, and the script that drew them is not included.
+| `original_liver_models/ctPred_scatter/`, `original_liver_models/PredictDB_rho/` | the first (non-ATLAS) liver models from GSE289173: ctPred scatterplots and PredictDb rho per cell type (`rho.txt`) |
+| `predictdb_rho_avg/rho_avg_density.png` (+ `rho_avg_summary.csv`) | Stage 2: rho_avg distribution of the 9 ATLAS PredictDb models |
+| `nextflow_workflow.png` | Stage 2: the PredictDb Nextflow pipeline graph |
+| `spearman_corr/spearman_*_celltypes.png` | similarity of mean predicted (or pseudobulk) expression between cell types; `nextflow` = the 9 PredictDb cell types, `all` = all 48 |
+| `spearman_corr/pred_vs_pseudobulk_*.png` | does each model's prediction match its own cell type's pseudobulk best? |
+| `spredixcan_tile/tile_<cell>.png` | Stage 6: significant gene–protein pairs by gene position (x) and protein position (y) for each of the 6 cell types; green = cis, same gene; yellow = cis, different gene; purple = trans. BH FDR < 0.05 with tests × 6 |
+| `celltype_compare/upset.png` | Stage 7: overlap of significant pairs across the 6 cell types |
+| `celltype_compare/specific_tile.png` | pairs significant in one cell type and p > 0.05 in all five others |
+| `celltype_compare/hotspot_heatmap.png` (+ `hotspots.tsv`) | the 25 largest trans hotspots: number of proteins associated with each locus, per cell type |
+| `celltype_compare/zscatter_<A>_vs_<B>.png` | S-PrediXcan z in cell type A vs B for every pair significant in either, coloured by difference class |
+| `celltype_compare/summary.txt` | the numbers behind the Stage 7 results below |
+
+The two percentile heatmaps were made outside this repo, and the script that drew them is not included.
+
+---
+
+## Results (6 cell types, December 2026)
+
+Cell types: Periportal_Hepatocyte, Keratin, LSEC, CUX2__Hepatic_Stellate_Cell,
+Classical_Monocytes, pDC. 2,895 proteins (UKB-PPP, Olink) × ~18,500 genes per cell type.
+
+| Cell type | Bonferroni pairs | q < 0.05 (per cell type) | BH × 6 (tile plot) | of which cis |
+|---|---|---|---|---|
+| Keratin | 50,269 | 92,594 | 59,881 | 12,468 |
+| LSEC | 49,841 | 92,887 | 59,457 | 12,556 |
+| Periportal_Hepatocyte | 48,805 | 89,887 | 57,847 | 12,472 |
+| CUX2__Hepatic_Stellate_Cell | 49,121 | 90,433 | 58,165 | 12,458 |
+| Classical_Monocytes | 50,527 | 92,433 | 59,852 | 12,493 |
+| pDC | 49,936 | 90,856 | 59,156 | 12,501 |
+
+About 1,300 pairs per cell type are cis-same (the protein's own gene); the
+rest of the cis pairs are neighbouring genes, and ~79% of all pairs are trans.
+
+**Shared vs specific** (BH × 6): 110,714 pairs are significant in at least one
+cell type. 22,701 are significant in all six; 86,806 are significant in some
+and borderline in others; only **1,207 are strictly specific** (significant in
+one, p > 0.05 in all five others): Periportal_Hepatocyte 387, LSEC 296,
+Keratin 255, Classical_Monocytes 97, CUX2__Hepatic_Stellate_Cell 89, pDC 83.
+Most results are therefore shared, which is expected: the models share a lot
+of SNP weight (median weight correlation 0.58–0.86 between cell types).
+
+**Which cell types are most alike:** Classical_Monocytes and pDC have the most
+similar models (median weight r 0.86) and the fewest differences;
+LSEC vs Periportal_Hepatocyte are the least alike (0.58).
+
+**Differences in effect.** The z-difference test (`diff_tests.tsv`) is
+calibrated, but with z-scores in the tens it calls even small differences
+significant, and most opposite-sign or ≥ 2× differences come from genes whose
+two models disagree. Restricting to genes whose models agree (`models_agree`)
+leaves ~530–830 opposite-sign and ~5,900–9,900 ≥ 2× differences per pair of
+cell types.
+
+**Trans hotspots that differ by cell type** (`hotspot_heatmap.png`): most
+hotspots (MHC, chr5q31, JMJD1C, ABO, ...) are hit about equally in every cell
+type, but a few split the cell types into groups:
+- **AK3 (chr9):** ~160–190 proteins in Classical_Monocytes, LSEC and pDC vs 5–18 in the others
+- **CAMK2G (chr10):** ~140 in Periportal_Hepatocyte and CUX2__Hepatic_Stellate_Cell vs 14–22 in the others
+- **RIC8A (chr11):** ~440 in Keratin and LSEC vs 126–195 in the others
+- **RGS14 (chr5), ARHGEF3 (chr3):** about twice as many in Classical_Monocytes and pDC
+- **FCGR3B (chr1):** highest in Keratin (168 vs 62–117)
+
+These group patterns follow model similarity, so they reflect where each
+cell type's model gives the gene a different genetic predictor; whether that
+is biology or model noise still needs checking (e.g. `models_agree` and
+model performance for those genes).
 
 ---
 
@@ -366,13 +430,17 @@ The two heatmaps were made outside this repo, and the script that drew them is n
 | 1. Predictions | all 48 cell types | — |
 | 2. PredictDb | 9 cell types + Cycling | 38 other cell types have predictions but no Nextflow run |
 | 3. S-PrediXcan | 6 cell types: Periportal_Hepatocyte, Keratin, LSEC, CUX2__Hepatic_Stellate_Cell, Classical_Monocytes, pDC (2,895/2,895 each) | CD8_T_Cell, B_Cell, Plasma_B_Cell (out of scope) |
-| 4–6. Combine, mapping, tile plots | the same 6 (last three finishing 2026-12-16) | — |
-| 7. Cell-type comparison | the same 6 (finishing 2026-12-16) | S-MultiXcan (joint test across cell types) was planned but not done |
+| 4–6. Combine, mapping, tile plots | the same 6 | — |
+| 7. Cell-type comparison | the same 6 | S-MultiXcan (joint test across cell types) was planned but not done |
 
 ## Server notes
 
 - **Check before launching:** `free -g`, `htop`, `tmux ls`. Other people use this machine.
 - **Disk:** `/home` is a hard-drive RAID (slow random reads); `/` (incl. `/tmp`) is an SSD.
+  On 2026-12-16 it returned Input/output errors on 4 S-PrediXcan CSVs (re-run;
+  bad copies in `spredixcan/output/_unreadable_disk_error/`). If an R step dies with
+  a "bus error", look for unreadable input files.
+- **Where the data is:** see [DATA_LOCATIONS.md](DATA_LOCATIONS.md).
 - **tmux:** detach is `Ctrl-b` then `d` (not together). If your terminal grabs `Ctrl-b`
   (VS Code does), detach from another shell: `tmux detach-client -s <session>`.
 - After the 2026 overheating crash, some Python files in base anaconda were
