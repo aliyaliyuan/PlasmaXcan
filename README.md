@@ -9,11 +9,12 @@ https://aliyaliyuan.github.io/scPrediCamp/#course
 
 ## Overview
 
-https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/2.png
 
-<img width="2074" height="1638" alt="1" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/logo.png](https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/2.png" />
-<img width="2074" height="1638" alt="2" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/logo.png](https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/3.png" />
-<img width="2074" height="1638" alt="3" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/logo.png](https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/4.png" />
+<img width="2074" height="1638" alt="1" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/2.png" />
+
+<img width="2074" height="1638" alt="2" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/3.png" />
+
+<img width="2074" height="1638" alt="3" src="https://github.com/aliyaliyuan/PlasmaXcan/blob/main/tutorial/4.png" />
 
 ## Environment Setup
 
