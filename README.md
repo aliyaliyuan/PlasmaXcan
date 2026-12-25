@@ -32,6 +32,8 @@ I started with a Seurat object https://zenodo.org/records/14586466 . I used live
 
 The ATLAS models (see [Stage 0](#stage-0--ctpred-models)) were trained on the **Human Liver Cell Atlas (HLiCA)**, downloaded as .h5ad files from the CZ CELLxGENE Discover collection https://cellxgene.cziscience.com/collections/059202e1-1f1b-483f-9151-f3a25a380c39 (publication: https://doi.org/10.64898/2026.06.30.735539). 
 
+ctPred and l-ctPred models for these cells are available on Zenodo https://zenodo.org/records/25618983 
+
 ## Pre-processing Data
 
 **Obtain the following data files:**
